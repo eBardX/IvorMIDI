@@ -22,7 +22,7 @@ extension MIDITuningCodecTests {
         let selection = try codec.selectionMessages(slot: slot, channels: [1, 2])
 
         #expect(output.messages.count == 1)
-        #expect(selection.count == 10)
+        #expect(selection.count == 20)
     }
 
     @Test

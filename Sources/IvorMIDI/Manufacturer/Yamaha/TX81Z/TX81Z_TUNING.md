@@ -28,6 +28,11 @@ Page numbers are the printed ones. PDF page numbers are one higher.
 - **Manual:** `Specifications/Yamaha TX81Z Owner’s Manual.pdf`. It is a scan with
   no text layer, so `pdftotext` returns nothing and the pages have to be read as
   images. The relevant pages are 24, 26, 31–32, 41, 49, 67–70, 73, 76 and 77–78.
+- **DX11 manual:** `Specifications/Yamaha DX11 Operating Manual.pdf`, also a scan
+  with no text layer, cited as "DX11 manual". It has no SysEx formats, but its
+  Performance and Utility pages (14–23) describe the same micro tuning as the
+  TX81Z's manual: 1.56-cent steps, the 0–6143 scale, the same 11 presets, and
+  Master Tune covering a semitone either way. Page 28 compares voice data only.
 - **Dumps:** 26 Standard MIDI Files that John Pusey used to set up his synths
   about 30 years ago, in
   `/Users/jgp/Documents/Composing/Sequences/Vision/Xenharmonicity/Set*.mid`. They
@@ -250,6 +255,10 @@ Sending a table is not enough to hear it.
   manual says it turns back on after bulk data arrives, but on hardware it stays
   off across micro tune dumps.
 - **The channel must match** Basic Receive, unless that is set to Omni.
+- **A DX11 cartridge Performance uses the cartridge's tables.** "When a
+  Performance memory is selected from cartridge, the cartridge Micro Tuning data
+  will be used" (DX11 manual, p.17). Ivor does not
+  support tuning these. A TX81Z has no cartridge slot.
 - **There are 13 tables:** the editable octave and full keyboard tables, plus 11
   presets (p.31). Page 49 lists the theoretical values of presets 1–8, and the
   actual data is in steps of about 1.56 cents.
@@ -393,7 +402,8 @@ IvorProbe package.
 - **Channels:** a DX11 receiving on channel 1 replied on channel 12, and ignored
   its own dumps sent back on channel 12. A dump must carry the receive channel.
 - **The DX11** passed every check the TX81Z did. Its memory was scrambled, so no
-  Performance sounded, and no tuning on it was heard.
+  Performance sounded, and no tuning on it was heard. Even the initialized
+  Performance was silent, because it plays voice I01, in the scrambled RAM.
 
 ## Open questions
 
@@ -404,7 +414,11 @@ IvorProbe package.
 3. **Which way does an exact half round?** The two choices differ by about
    0.8 cents, which no tuner can settle.
 4. **Does a DX11 sound its tables as written?** That needs a DX11 with a working
-   Performance.
+   Performance. Its ROM voices (A01–D32) can't be scrambled: initialize the
+   Performance (Utility [28], "single") and set its Voice Number to one of them
+   (DX11 manual, pp.16 and 23). "Cng RAM Battery!" at power-on (p.27) would mean
+   the scrambling came from a low backup battery, and that the setup is lost at
+   each power-off.
 
 ## Test vectors
 

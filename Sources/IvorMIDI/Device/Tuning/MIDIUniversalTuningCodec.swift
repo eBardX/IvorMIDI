@@ -179,8 +179,10 @@ extension MIDIUniversalTuningCodec: MIDITuningCodec {
     }
 
     /// Returns the registered parameter messages that select a tuning program
-    /// on each channel: the tuning bank if the slot has one, then the tuning
-    /// program.
+    /// on each channel: the tuning bank, then the tuning program.
+    ///
+    /// A slot without a bank selects bank 0, so a channel doesn’t stay in
+    /// another bank it was left in.
     ///
     /// - Parameter slot:       The slot that holds the tuning.
     /// - Parameter channels:   The channels in use.
@@ -193,11 +195,7 @@ extension MIDIUniversalTuningCodec: MIDITuningCodec {
         let location = try Self._location(slot)
 
         return channels.flatMap { channel in
-            let bankMessages = location.bank.map {
-                MIDIChannelMessage.registeredParameterChange(.tuningBankSelect, msb: $0, on: channel)
-            }
-
-            return (bankMessages ?? [])
+            MIDIChannelMessage.registeredParameterChange(.tuningBankSelect, msb: location.bank ?? 0, on: channel)
                 + MIDIChannelMessage.registeredParameterChange(.tuningProgramChange, msb: location.program, on: channel)
         }
     }

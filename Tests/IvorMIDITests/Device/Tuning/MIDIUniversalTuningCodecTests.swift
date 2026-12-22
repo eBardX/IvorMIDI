@@ -180,16 +180,20 @@ extension MIDIUniversalTuningCodecTests {
 
     @Test
     func selectionMessages_eachChannel() throws {
-        let expected = MIDIChannelMessage.registeredParameterChange(.tuningProgramChange, msb: 5, on: 1)
+        let expected = MIDIChannelMessage.registeredParameterChange(.tuningBankSelect, msb: 2, on: 1)
+            + MIDIChannelMessage.registeredParameterChange(.tuningProgramChange, msb: 5, on: 1)
+            + MIDIChannelMessage.registeredParameterChange(.tuningBankSelect, msb: 2, on: 16)
             + MIDIChannelMessage.registeredParameterChange(.tuningProgramChange, msb: 5, on: 16)
 
-        #expect(try codec.selectionMessages(slot: .program(bank: nil, 5), channels: [1, 16]) == expected)
+        #expect(try codec.selectionMessages(slot: .program(bank: 2, 5), channels: [1, 16]) == expected)
     }
 
     @Test
-    func selectionMessages_noBank() throws {
-        #expect(try codec.selectionMessages(slot: .program(bank: nil, 5), channels: [3])
-                == MIDIChannelMessage.registeredParameterChange(.tuningProgramChange, msb: 5, on: 3))
+    func selectionMessages_noBank_selectsBankZero() throws {
+        let expected = MIDIChannelMessage.registeredParameterChange(.tuningBankSelect, msb: 0, on: 3)
+            + MIDIChannelMessage.registeredParameterChange(.tuningProgramChange, msb: 5, on: 3)
+
+        #expect(try codec.selectionMessages(slot: .program(bank: nil, 5), channels: [3]) == expected)
     }
 
     @Test
