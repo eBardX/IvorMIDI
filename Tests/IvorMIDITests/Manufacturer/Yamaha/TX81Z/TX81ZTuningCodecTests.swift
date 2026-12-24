@@ -392,6 +392,58 @@ extension TX81ZTuningCodecTests {
         }
     }
 
+    @Test(arguments: 0...12)
+    func selectionMessage_everySelection(selection: UInt8) throws {
+        let reply = try tx81zPerformanceDump(selection: selection)
+
+        #expect(codec.selectionMessage(restoring: reply, channel: 3)
+                == .systemExclusive([0x43, 0x12, 0x10, 0x60, selection, 0xf7]))
+    }
+
+    @Test
+    func selectionMessage_hardwareDump() throws {
+        let reply = try #require(MIDISystemMessage(bytesValue: Fixtures.tx81zPerformanceEditBuffer))
+
+        // The Performance had the full keyboard table selected.
+        #expect(codec.selectionMessage(restoring: reply, channel: 1)
+                == .systemExclusive([0x43, 0x10, 0x10, 0x60, 1, 0xf7]))
+    }
+
+    @Test
+    func selectionMessage_hardwareDumpFromDX11() throws {
+        let reply = try #require(MIDISystemMessage(bytesValue: Fixtures.dx11PerformanceEditBuffer))
+
+        // The reply came from channel 12, but the message goes to channel 1.
+        #expect(codec.selectionMessage(restoring: reply, channel: 1)
+                == .systemExclusive([0x43, 0x10, 0x10, 0x60, 1, 0xf7]))
+    }
+
+    @Test
+    func selectionMessage_invalidChecksum() throws {
+        var bytes = Fixtures.tx81zPerformanceEditBuffer
+
+        bytes[bytes.count - 2] ^= 1
+
+        let reply = try #require(MIDISystemMessage(bytesValue: bytes))
+
+        #expect(codec.selectionMessage(restoring: reply, channel: 1) == nil)
+    }
+
+    @Test
+    func selectionMessage_otherMessages() throws {
+        let tableDump = try #require(MIDISystemMessage(bytesValue: Fixtures.tx81zOctaveDump))
+
+        #expect(try codec.selectionMessage(restoring: tx81zSystemDump(memoryProtect: 0), channel: 1) == nil)
+        #expect(codec.selectionMessage(restoring: tableDump, channel: 1) == nil)
+        #expect(codec.selectionMessage(restoring: codec.selectionRequestMessage(channel: 1), channel: 1) == nil)
+        #expect(codec.selectionMessage(restoring: .start, channel: 1) == nil)
+    }
+
+    @Test(arguments: [13, 64, 127])
+    func selectionMessage_unknownSelection(selection: UInt8) throws {
+        #expect(try codec.selectionMessage(restoring: tx81zPerformanceDump(selection: selection), channel: 1) == nil)
+    }
+
     @Test
     func selectionMessages() throws {
         #expect(try codec.selectionMessages(slot: .tx81zFullKeyboard, channels: [1, 2]).isEmpty)
@@ -403,6 +455,13 @@ extension TX81ZTuningCodecTests {
         #expect(throws: MIDITuningError.unsupportedSlot(.table(5))) {
             try codec.selectionMessages(slot: .table(5), channels: [1])
         }
+    }
+
+    @Test
+    func selectionRequestMessage() {
+        #expect(codec.selectionRequestMessage(channel: 2).bytesValue
+                == [0xf0, 0x43, 0x21, 0x7e] + Array("LM  8976PE".utf8) + [0xf7])
+        #expect(codec.selectionRequestMessage(channel: 2) == codec.settingsRequestMessages(channel: 2).first)
     }
 
     @Test

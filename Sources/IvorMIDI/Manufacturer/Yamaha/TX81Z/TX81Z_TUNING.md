@@ -1,9 +1,8 @@
 # TX81Z Micro Tuning SysEx
 
 Findings on the Yamaha TX81Z micro tuning system exclusive messages. IvorMIDI
-implements them in `TX81ZTuningCodec`, except for single-note changes and master
-tune. Every format here was checked on a TX81Z and a DX11 on 2026-12-12; see
-[Hardware results](#hardware-results).
+implements them in `TX81ZTuningCodec`. Every format here was checked on a TX81Z
+and a DX11; see [Hardware results](#hardware-results).
 
 ## Summary
 
@@ -57,7 +56,7 @@ Each claim below carries one of these labels:
 | **Verified** | Confirmed by the bytes of the 26 dumps |
 | **Firmware** | Read from the V1.6 disassembly, and the Reid write-up and TX81Z Programmer agree |
 | **Manual** | Stated by the manual only |
-| **Hardware** | Sent to a TX81Z (and a DX11, where noted) and read back, 2026-12-12 |
+| **Hardware** | Sent to a TX81Z and a DX11 and read back |
 
 "Verified" means the dumps agree, and that these dumps are believed to have
 worked on the hardware when they were sent. "Firmware" means the code was read,
@@ -377,8 +376,8 @@ reports testing it on hardware.
 
 ## Hardware results
 
-On 2026-12-12, each message was sent to a TX81Z and a DX11 through a USB MIDI
-interface, and the result read back with a dump request. The logs, backups and
+Each message was sent to a TX81Z and a DX11 through a USB MIDI interface, and the
+result read back with a dump request, starting on 2026-12-12. Logs, backups and
 replies are in `~/IvorProbe`, made with the `ivorprobe` tool in the sibling
 IvorProbe package.
 
@@ -386,8 +385,8 @@ IvorProbe package.
   PCED, PMEM and SYS (`S0`–`S2`) requests and VMEM, with the sizes above and good
   checksums. Neither answers an Identity Request.
 - **Dumps:** octave and full keyboard dumps are stored as sent and read back
-  unchanged, including octave `hh` from 48 to 59. On a TX81Z, an octave table an
-  octave down plays an octave down.
+  unchanged, including octave `hh` from 48 to 59. On both instruments, an
+  octave table an octave down plays an octave down.
 - **Parameter 96** selects Octave, Full and the presets; **Micro Tune Enable** and
   the **key** take effect in the edit buffer. A selection sent right after a dump
   still takes effect.
@@ -401,9 +400,10 @@ IvorProbe package.
   with no gap once, which may be luck.
 - **Channels:** a DX11 receiving on channel 1 replied on channel 12, and ignored
   its own dumps sent back on channel 12. A dump must carry the receive channel.
-- **The DX11** passed every check the TX81Z did. Its memory was scrambled, so no
-  Performance sounded, and no tuning on it was heard. Even the initialized
-  Performance was silent, because it plays voice I01, in the scrambled RAM.
+- **The DX11** passed every check the TX81Z did, and tunings on it have been
+  heard. In the first session its memory was scrambled, so no Performance
+  sounded. Even the initialized Performance was silent, because it plays voice
+  I01, in the scrambled RAM.
 
 ## Open questions
 
@@ -413,12 +413,6 @@ IvorProbe package.
    TX81Z's version wasn't recorded.
 3. **Which way does an exact half round?** The two choices differ by about
    0.8 cents, which no tuner can settle.
-4. **Does a DX11 sound its tables as written?** That needs a DX11 with a working
-   Performance. Its ROM voices (A01–D32) can't be scrambled: initialize the
-   Performance (Utility [28], "single") and set its Voice Number to one of them
-   (DX11 manual, pp.16 and 23). "Cng RAM Battery!" at power-on (p.27) would mean
-   the scrambling came from a low backup battery, and that the setup is lost at
-   each power-off.
 
 ## Test vectors
 

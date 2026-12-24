@@ -29,7 +29,8 @@ func tx81zDumpPayload(_ data: [UInt8]) -> [UInt8] {
 
 // A Performance edit buffer dump on channel 1, with the provided instruments
 // first and the rest without notes.
-func tx81zPerformanceDump(instruments: [(notes: UInt8, receive: UInt8, microTune: UInt8)]) throws -> MIDISystemMessage {
+func tx81zPerformanceDump(instruments: [(notes: UInt8, receive: UInt8, microTune: UInt8)] = [],
+                          selection: UInt8 = 0) throws -> MIDISystemMessage {
     var data = [UInt8](repeating: 0, count: 110)
 
     for (index, instrument) in instruments.enumerated() {
@@ -37,6 +38,8 @@ func tx81zPerformanceDump(instruments: [(notes: UInt8, receive: UInt8, microTune
         data[12 * index + 3] = instrument.receive
         data[12 * index + 11] = instrument.microTune
     }
+
+    data[96] = selection
 
     return try #require(TX81ZSettingsMessage(content: .dump(.performance, data: data), channel: 1).systemMessage)
 }

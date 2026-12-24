@@ -13,9 +13,9 @@ internal import XestiTools
 /// Micro Tune must be on for each instrument, and the tuning only applies in a
 /// Performance.
 ///
-/// Every message this codec builds has been checked on a TX81Z and a DX11 by
-/// reading the result back, and real dumps verify the full keyboard dump. Exact
-/// pitches haven’t been measured. See <doc:TX81ZMicroTuning>.
+/// Every kind of message this codec builds has been checked on a TX81Z and a DX11
+/// by reading the result back, and real dumps verify the full keyboard dump.
+/// Exact pitches haven’t been measured. See <doc:TX81ZMicroTuning>.
 public struct TX81ZTuningCodec {
 
     // MARK: Public Initializers
@@ -135,7 +135,7 @@ extension TX81ZTuningCodec {
     /// ``TX81ZTuningPreset/usesKey`` is `true`. For
     /// ``TX81ZTuningPreset/pureMinor``, the key names the relative major, so 0
     /// selects A minor. This changes the Performance edit buffer. Checked on a
-    /// TX81Z.
+    /// TX81Z and a DX11.
     ///
     /// - Parameter key:        The key, from C (0) to B (11).
     /// - Parameter channel:    The channel, which must match the instrument’s
@@ -151,7 +151,7 @@ extension TX81ZTuningCodec {
     /// Returns the Performance parameter message that selects a preset tuning.
     ///
     /// This changes the Performance edit buffer, and switches a DX11 in Play
-    /// Single into Performance mode. Checked on a TX81Z.
+    /// Single into Performance mode. Checked on a TX81Z and a DX11.
     ///
     /// - Parameter preset:     The preset.
     /// - Parameter channel:    The channel, which must match the instrument’s
@@ -163,6 +163,55 @@ extension TX81ZTuningCodec {
         guard let message = TX81ZTuningMessage(content: .microTuneTable(.preset(preset)),
                                                channel: channel).systemMessage
         else { preconditionFailure("A table selection always encodes") }
+
+        return message
+    }
+
+    /// Returns the Performance parameter message that selects the table or preset
+    /// that a Performance edit buffer had selected, or `nil` if the message
+    /// isn’t a Performance edit buffer, or holds no selection that this codec
+    /// knows.
+    ///
+    /// Installing a tuning selects its table, so this puts back the selection
+    /// that was there before. Pass the reply to
+    /// ``selectionRequestMessage(channel:)``, asked for before the first dump,
+    /// and send the result after the last one.
+    ///
+    /// This changes the Performance edit buffer, and switches a DX11 in Play
+    /// Single into Performance mode. Both tables and presets 1 and 2 are checked
+    /// on a TX81Z and a DX11.
+    ///
+    /// - Parameter reply:      The message the instrument sent.
+    /// - Parameter channel:    The channel to send to, which must match the
+    ///                         instrument’s Basic Receive channel unless that is
+    ///                         set to Omni. The reply’s own channel is ignored,
+    ///                         because it is the instrument’s Transmit channel.
+    ///
+    /// - Returns:  The parameter message, or `nil`.
+    public func selectionMessage(restoring reply: MIDISystemMessage,
+                                 channel: MIDIChannel) -> MIDISystemMessage? {
+        guard case let .dump(.performance, data) = TX81ZSettingsMessage(reply)?.content,
+              let selection = TX81ZTuningSelection(dataByte: data[Self.microTuneTableOffset])
+        else { return nil }
+
+        return TX81ZTuningMessage(content: .microTuneTable(selection),
+                                  channel: channel).systemMessage
+    }
+
+    /// Returns the message that asks an instrument for the Performance edit
+    /// buffer, which says which table or preset is selected.
+    ///
+    /// Pass the reply to ``selectionMessage(restoring:channel:)``. Checked on a
+    /// TX81Z and a DX11. A request doesn’t change the instrument’s memory.
+    ///
+    /// - Parameter channel:    The channel, which must match the instrument’s
+    ///                         Basic Receive channel unless that is set to Omni.
+    ///
+    /// - Returns:  The dump request to send.
+    public func selectionRequestMessage(channel: MIDIChannel) -> MIDISystemMessage {
+        guard let message = TX81ZSettingsMessage(content: .dumpRequest(.performance),
+                                                 channel: channel).systemMessage
+        else { preconditionFailure("A dump request always encodes") }
 
         return message
     }
@@ -195,6 +244,7 @@ extension TX81ZTuningCodec {
     private static let instrumentReceiveChannelOffset = 3
     private static let instrumentStride = 12
     private static let memoryProtectOffset = 8
+    private static let microTuneTableOffset = 96
     private static let omniReceiveChannel: UInt8 = 16
     private static let prerequisites: [MIDITuningPrerequisite] = [.exclusiveEnabled,
                                                                   .memoryProtectOff,

@@ -10,6 +10,20 @@ extension Fixtures {
 
     static let bohlenPierceStep = 12 * log2(3.0) / 13
 
+    // The Performance edit buffer of a real DX11, with the full keyboard table
+    // selected. It came from Transmit channel 12, though the DX11 receives on
+    // channel 1.
+    static let dx11PerformanceEditBuffer = _bytes(hex: """
+        F0 43 0B 7E 00 78 4C 4D 20 20 38 39 37 36 50 45
+        08 00 00 00 00 7F 07 18 63 03 01 01 00 00 00 01
+        00 7F 07 18 63 03 02 00 00 00 00 02 00 7F 07 18
+        63 03 03 00 00 00 00 03 00 7F 07 18 63 03 03 00
+        00 00 00 04 00 7F 07 18 63 03 03 00 00 00 00 05
+        00 7F 07 18 63 03 03 00 00 00 00 06 00 7F 07 18
+        63 03 03 00 00 00 00 07 00 7F 07 18 63 03 03 00
+        01 00 00 00 50 69 70 65 4F 72 67 61 6E 20 34 F7
+        """)
+
     static let tx81z12TET = _bytes(hex: """
         F0 43 00 7E 02 0A 4C 4D 20 20 4D 43 52 54 45 31
         0D 00 0D 00 0D 00 0D 00 0D 00 0D 00 0D 00 0D 00
@@ -176,6 +190,19 @@ extension Fixtures {
         F0 43 00 7E 00 22 4C 4D 20 20 4D 43 52 54 45 30
         3C 00 3C 2D 3D 1A 3E 34 3F 21 40 3C 41 29 42 16
         43 30 44 1E 45 38 46 25 33 F7
+        """)
+
+    // The Performance edit buffer of a real TX81Z, with the full keyboard table
+    // selected.
+    static let tx81zPerformanceEditBuffer = _bytes(hex: """
+        F0 43 00 7E 00 78 4C 4D 20 20 38 39 37 36 50 45
+        08 00 11 00 00 7F 07 18 63 03 01 01 00 00 00 01
+        00 7F 07 18 63 03 02 00 00 00 00 02 00 7F 07 18
+        63 03 03 00 00 00 00 03 00 7F 07 18 63 03 03 00
+        00 00 00 04 00 7F 07 18 63 03 03 00 00 00 00 05
+        00 7F 07 18 63 03 03 00 00 00 00 06 00 7F 07 18
+        63 03 03 00 00 00 00 07 00 7F 07 18 63 03 03 00
+        01 00 00 00 48 61 72 70 20 20 20 20 20 31 6C F7
         """)
 
     // MARK: Internal Type Methods

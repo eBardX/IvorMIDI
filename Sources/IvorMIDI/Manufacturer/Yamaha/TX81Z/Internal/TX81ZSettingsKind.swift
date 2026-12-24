@@ -1,7 +1,8 @@
 // © 2026 John Gary Pusey (see LICENSE.md)
 
-// The settings of a TX81Z that decide whether a tuning can be heard: the
-// Performance edit buffer (PCED, manual p.73) and the system setup (SYS, p.78).
+// The settings of a TX81Z that decide whether a tuning can be heard, and which:
+// the Performance edit buffer (PCED, manual p.73) and the system setup (SYS,
+// p.78).
 internal enum TX81ZSettingsKind {
     case performance
     case system

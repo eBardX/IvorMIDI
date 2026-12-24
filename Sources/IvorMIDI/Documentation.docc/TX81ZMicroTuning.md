@@ -109,6 +109,20 @@ the settings show are already met, so only the rest need showing:
 No setting says whether the instrument is in Performance mode, so that
 prerequisite always remains.
 
+## Putting the selection back
+
+Installing a tuning also selects its table in the Performance edit buffer, so
+sending back a table’s old contents leaves that table selected, even if the
+Performance used another table or a preset. To put the selection back too:
+
+1. Before the first dump, send
+   ``TX81ZTuningCodec/selectionRequestMessage(channel:)`` and keep the reply.
+2. After the last dump, send the message that
+   ``TX81ZTuningCodec/selectionMessage(restoring:channel:)`` makes from it.
+
+Choosing the Performance again on the instrument has the same effect, because
+only the edit buffer changes.
+
 ## Presets
 
 ``TX81ZTuningPreset/tuning(key:)`` gives a preset’s frequencies, from the owner’s
@@ -135,8 +149,8 @@ alike; 64 is the center. Each of the others changes the Performance edit buffer:
 
 ## Evidence
 
-Every message the codec builds has been sent to a TX81Z and a DX11, and the
-result read back from the instrument:
+Every kind of message the codec builds has been sent to a TX81Z and a DX11, and
+the result read back from the instrument:
 
 - **Dumps:** both tables are stored as sent, including octave pitches below
   note 60. Twenty-six full keyboard dumps that were used on instruments are also
@@ -144,8 +158,10 @@ result read back from the instrument:
 - **Requests:** both tables answer in the format that
   ``TX81ZTuningCodec/tuning(from:)`` reads.
 - **Performance parameters:** the table selection, Micro Tune on and off, and
-  the key all take effect in the edit buffer. The key and the presets were
-  checked on a TX81Z only.
+  the key all take effect in the edit buffer.
+- **Selection:** the edit buffer holds the selection that
+  ``TX81ZTuningCodec/selectionMessage(restoring:channel:)`` reads, as read back
+  after selecting each table and two presets.
 - **Key changes:** each one changes only its own entry, in either table, and a
   sounding note keeps its pitch.
 - **Master Tune:** 0, 64 and 127 read back from the system setup.
@@ -153,10 +169,9 @@ result read back from the instrument:
   requests, and the offsets that ``TX81ZTuningCodec/metPrerequisites(in:channels:)``
   reads match the front panel.
 
-On a TX81Z, by ear, a table sounds as written: an octave table an octave down
-plays an octave down. Exact pitches haven’t been measured with a reliable tuner,
-including the size of a Master Tune step and the pitches of the presets, and a
-DX11 hasn’t been heard with a tuning, because its Performances were silent.
+By ear, a table sounds as written on both instruments: an octave table an octave
+down plays an octave down. Exact pitches haven’t been measured with a reliable
+tuner, including the size of a Master Tune step and the pitches of the presets.
 
 ``MIDIDeviceModel/yamahaDX11`` uses the same codec, and a DX11 passed every
 check that a TX81Z did. It differs in the mode switch above.
